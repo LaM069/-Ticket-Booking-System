@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS shows (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  start_time TIMESTAMPTZ NOT NULL,
+  total_seats INTEGER NOT NULL CHECK (total_seats > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS seats (
+  id SERIAL PRIMARY KEY,
+  show_id INTEGER NOT NULL REFERENCES shows(id) ON DELETE CASCADE,
+  seat_number INTEGER NOT NULL,
+  is_booked BOOLEAN NOT NULL DEFAULT FALSE,
+  CONSTRAINT uniq_show_seat UNIQUE (show_id, seat_number)
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id SERIAL PRIMARY KEY,
+  show_id INTEGER NOT NULL REFERENCES shows(id) ON DELETE CASCADE,
+  user_identifier TEXT,
+  status TEXT NOT NULL CHECK (status IN ('PENDING','CONFIRMED','FAILED')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS booking_seats (
+  booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  seat_id INTEGER NOT NULL REFERENCES seats(id) ON DELETE CASCADE,
+  PRIMARY KEY (booking_id, seat_id)
+);
